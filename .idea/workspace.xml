@@ -23,7 +23,10 @@
   <component name="ChangeListManager">
     <list default="true" id="9a96e0c8-0e9b-4d50-98bb-5ba4d566b103" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/shared/styles/global.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/shared/styles/global.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Prognosis_model.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/Prognosis_model.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Prognosis_model.joblib" beforeDir="false" afterPath="$PROJECT_DIR$/Prognosis_model.joblib" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_app/model.py" beforeDir="false" afterPath="$PROJECT_DIR$/web_app/model.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -55,62 +58,65 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000003658168946" />
-      <entry key="MS500" value="1.0719682570155535" />
-      <entry key="S2" value="2.40698270618627" />
-      <entry key="S5" value="4.986382786691719" />
-      <entry key="S10" value="7.804145545768222" />
-      <entry key="S30" value="12.6038412159568" />
-      <entry key="S60" value="14.864821688662685" />
-      <entry key="M2" value="16.29884686598559" />
-      <entry key="M5" value="17.287231770127402" />
-      <entry key="M10" value="18.067502735427354" />
-      <entry key="M15" value="20.144782691219508" />
-      <entry key="M30" value="32.94338920097118" />
-      <entry key="H1" value="65.76495352673913" />
-      <entry key="H2" value="133.41488631860105" />
-      <entry key="H4" value="236.4925880228748" />
-      <entry key="D1" value="734.6919324474707" />
-      <entry key="W1" value="1065.6875331948333" />
+      <entry key="MS100" value="1.0066119028188831" />
+      <entry key="MS500" value="1.8129181634515403" />
+      <entry key="S2" value="5.074276623254319" />
+      <entry key="S5" value="11.399698797258667" />
+      <entry key="S10" value="18.802549985335933" />
+      <entry key="S30" value="29.266373173505244" />
+      <entry key="S60" value="33.23008519295045" />
+      <entry key="M2" value="35.569758196181745" />
+      <entry key="M5" value="38.480008556541854" />
+      <entry key="M10" value="45.10984556404774" />
+      <entry key="M15" value="54.79291201855025" />
+      <entry key="M30" value="86.41172809567139" />
+      <entry key="H1" value="139.19400561095586" />
+      <entry key="H2" value="220.28099883486067" />
+      <entry key="H4" value="345.4412888766696" />
+      <entry key="D1" value="926.8505416484296" />
+      <entry key="W1" value="1329.6763640996962" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
-      <entry key="S5" value="0.0" />
-      <entry key="S10" value="0.0" />
-      <entry key="S30" value="0.0" />
-      <entry key="S60" value="0.0" />
-      <entry key="M2" value="3.570334878922596E-237" />
-      <entry key="M5" value="3.194463811678422E-95" />
-      <entry key="M10" value="7.523612452972611E-48" />
-      <entry key="M15" value="4.7659382228811905E-32" />
-      <entry key="M30" value="3.0637225240458745E-16" />
-      <entry key="H1" value="2.4705484920128457E-8" />
-      <entry key="H2" value="2.22177145493859E-4" />
-      <entry key="H4" value="0.021077134510477182" />
-      <entry key="D1" value="0.9364534869091679" />
-      <entry key="W1" value="1.79453581952236" />
+      <entry key="S5" value="8.465625128940595E-175" />
+      <entry key="S10" value="9.200883179858662E-88" />
+      <entry key="S30" value="9.726199473557086E-30" />
+      <entry key="S60" value="3.1186855361766005E-15" />
+      <entry key="M2" value="5.5845192596826015E-8" />
+      <entry key="M5" value="0.0012554352461095308" />
+      <entry key="M10" value="0.03543212167101396" />
+      <entry key="M15" value="0.10787764051967673" />
+      <entry key="M30" value="0.3284473177233711" />
+      <entry key="H1" value="0.573103236328402" />
+      <entry key="H2" value="0.7570913164446725" />
+      <entry key="H4" value="0.880611955577846" />
+      <entry key="D1" value="1.8112951832433446" />
+      <entry key="W1" value="2.761835978908832" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9592644702531518" />
-      <entry key="MS500" value="1.063111852371608" />
-      <entry key="S2" value="2.401991128026074" />
-      <entry key="S5" value="4.982116809991739" />
-      <entry key="S10" value="7.800731921913729" />
-      <entry key="S30" value="12.601948128751898" />
-      <entry key="S60" value="14.86369239938983" />
-      <entry key="M2" value="16.29822367188217" />
-      <entry key="M5" value="17.286966262924953" />
-      <entry key="M10" value="18.06736376694909" />
-      <entry key="M15" value="20.144679134374798" />
-      <entry key="M30" value="32.94330185384908" />
-      <entry key="H1" value="65.76484088955795" />
-      <entry key="H2" value="133.41492806430557" />
-      <entry key="H4" value="236.51344753758687" />
-      <entry key="D1" value="735.6282127882761" />
-      <entry key="W1" value="1067.4820301020804" />
+      <entry key="MS100" value="0.04779656023298557" />
+      <entry key="MS500" value="1.3195879168435625" />
+      <entry key="S2" value="4.883047031917394" />
+      <entry key="S5" value="11.27791855309485" />
+      <entry key="S10" value="18.717224957482898" />
+      <entry key="S30" value="29.227765453583235" />
+      <entry key="S60" value="33.20901112771249" />
+      <entry key="M2" value="35.55872525442265" />
+      <entry key="M5" value="38.47667073878305" />
+      <entry key="M10" value="45.1425904225645" />
+      <entry key="M15" value="54.898499190026975" />
+      <entry key="M30" value="86.73827361097487" />
+      <entry key="H1" value="139.76571583458926" />
+      <entry key="H2" value="221.0371790899658" />
+      <entry key="H4" value="346.32130327092415" />
+      <entry key="D1" value="928.6615919511806" />
+      <entry key="W1" value="1332.4381486093318" />
     </decayedShown>
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 5
@@ -120,26 +126,104 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "git-widget-placeholder": "7-elasticnet-model",
-    "ignore.virus.scanning.warn.message": "true",
-    "last_opened_file_path": "C:/Users/AnnaA/Desktop/Prognosis_system",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "settings.editor.selected.configurable": "com.intellij.air.settings.ai.providers"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;7-elasticnet-model&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/AnnaA/Desktop/Prognosis_system&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.air.settings.ai.providers&quot;
   }
-}]]></component>
+}</component>
+  <component name="RunManager">
+    <configuration default="true" type="PythonConfigurationType" factoryName="Python">
+      <module name="Prognosis_system" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
+      <option name="SCRIPT_NAME" value="" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration default="true" type="Tox" factoryName="Tox">
+      <module name="Prognosis_system" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration default="true" type="docs" factoryName="Docutils task">
+      <module name="Prognosis_system" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
+      <option name="docutils_input_file" value="" />
+      <option name="docutils_output_file" value="" />
+      <option name="docutils_params" value="" />
+      <option name="docutils_task" value="" />
+      <option name="docutils_open_in_browser" value="false" />
+      <method v="2" />
+    </configuration>
+    <configuration default="true" type="docs" factoryName="Sphinx task">
+      <module name="Prognosis_system" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
+      <option name="docutils_input_file" value="" />
+      <option name="docutils_output_file" value="" />
+      <option name="docutils_params" value="" />
+      <option name="docutils_task" value="" />
+      <option name="docutils_open_in_browser" value="false" />
+      <method v="2" />
+    </configuration>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -220,7 +304,15 @@
       <option name="project" value="LOCAL" />
       <updated>1795629394520</updated>
     </task>
-    <option name="localTasksCounter" value="9" />
+    <task id="LOCAL-00009" summary="исправлены стили сравнительной таблицы">
+      <option name="closed" value="true" />
+      <created>1795637222608</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1795637222608</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -255,6 +347,7 @@
     <MESSAGE value="." />
     <MESSAGE value="заново проведено сравнение моделей" />
     <MESSAGE value="ElasticNet используется для прогнозирования" />
-    <option name="LAST_COMMIT_MESSAGE" value="ElasticNet используется для прогнозирования" />
+    <MESSAGE value="исправлены стили сравнительной таблицы" />
+    <option name="LAST_COMMIT_MESSAGE" value="исправлены стили сравнительной таблицы" />
   </component>
 </project>

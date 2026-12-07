@@ -8,6 +8,7 @@ import pandas as pd
 import re
 import sys
 import joblib
+from catboost import CatBoostRegressor
 from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.linear_model import ElasticNet, Ridge
@@ -21,9 +22,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent  # корень проекта
 DATA_PATH = BASE_DIR / "СДЕЛКИ_Мос_2023-2026.csv"
 
 RANDOM_STATE = 42
-
-# Лучшие параметры модели (определены в блокноте заранее)
-
 
 # Словарь соответствия кода материала стен его названию
 WALL_MATERIAL_NAMES = {
@@ -40,8 +38,6 @@ WALL_MATERIAL_NAMES = {
 WALL_MATERIAL_CODES = {name: code for code, name in WALL_MATERIAL_NAMES.items()}
 
 # Официальный список районов по округам.
-# Именно он показывается в форме и используется ИИ-помощником:
-# районы из датасета, которых нет в этом списке, пользователю не предлагаются.
 OFFICIAL_DISTRICTS = {
     "ВАО": [
         "Богородское",
@@ -601,6 +597,64 @@ class ApartmentEstimator(RegressorMixin, BaseEstimator):
 setattr(sys.modules["__main__"], "ApartmentEstimator", ApartmentEstimator)
 
 
+class ApartmentCatBoost(RegressorMixin, BaseEstimator):
+    """CatBoost estimator for the base price, using the application's feature schema."""
+
+    def __init__(self, depth=7, iterations=224, l2_leaf_reg=3,
+                 learning_rate=0.1, random_seed=42, thread_count=3):
+        self.depth = depth
+        self.iterations = iterations
+        self.l2_leaf_reg = l2_leaf_reg
+        self.learning_rate = learning_rate
+        self.random_seed = random_seed
+        self.thread_count = thread_count
+
+    @staticmethod
+    def _prepare_frame(X):
+        frame = X[FEATURE_COLS].copy().reset_index(drop=True)
+        for column in CATEGORICAL_COLS:
+            frame[column] = frame[column].fillna("_неизвестно_").astype(str)
+        frame["wall_material_code"] = frame["wall_material_code"].str.replace(
+            r"\.0+$", "", regex=True
+        )
+        return frame
+
+    def fit(self, X, y):
+        frame = self._prepare_frame(X)
+        prices = np.asarray(y, dtype=float)
+        areas = frame["area"].to_numpy(dtype=float)
+        if len(frame) != len(prices) or not np.isfinite(prices).all() or (prices <= 0).any():
+            raise ValueError("Для CatBoost нужны положительные конечные цены для каждой строки.")
+        if (areas <= 0).any():
+            raise ValueError("Площадь квартиры должна быть положительной.")
+
+        target = np.log(prices / areas)
+        self.model_ = CatBoostRegressor(
+            depth=int(self.depth),
+            iterations=int(self.iterations),
+            l2_leaf_reg=float(self.l2_leaf_reg),
+            learning_rate=float(self.learning_rate),
+            loss_function="MAE",
+            random_seed=int(self.random_seed),
+            thread_count=int(self.thread_count),
+            allow_writing_files=False,
+            verbose=False,
+            cat_features=CATEGORICAL_COLS,
+        )
+        self.model_.fit(frame, target)
+        self.is_fitted_ = True
+        return self
+
+    def predict(self, X):
+        check_is_fitted(self, "is_fitted_")
+        frame = self._prepare_frame(X)
+        log_price_per_sqm = self.model_.predict(frame)
+        return np.exp(log_price_per_sqm) * frame["area"].to_numpy(dtype=float)
+
+
+setattr(sys.modules["__main__"], "ApartmentCatBoost", ApartmentCatBoost)
+
+
 class ApartmentElasticNet(RegressorMixin, BaseEstimator):
     """ElasticNet price model with apartment-specific linear time interactions."""
 
@@ -710,16 +764,28 @@ class PrognosisModel:
     """Adapter from the trained model bundle to the forecasting API."""
 
     def __init__(self, bundle: dict, model_df: pd.DataFrame, annual_market: pd.DataFrame):
+        self.dual_model = {
+            "base_price_model", "forecast_model", "base_year"
+        }.issubset(bundle)
+        if self.dual_model:
+            self.base_price_model = bundle["base_price_model"]
+            self.forecast_model = bundle["forecast_model"]
+            bundle.setdefault("price_model", self.forecast_model)
+            bundle.setdefault("model_name", "CatBoost + ElasticNet")
+        else:
+            self.base_price_model = None
         required = {"price_model", "base_year"}
         missing = required.difference(bundle)
         if missing:
             raise ValueError(f"В файле модели отсутствуют обязательные поля: {sorted(missing)}")
-        if "trend_model" not in bundle and bundle.get("model_name") != "ElasticNet":
+        if "trend_model" not in bundle and bundle.get("model_name") != "ElasticNet" and not self.dual_model:
             raise ValueError("В bundle нет модели прогноза или поля model_name='ElasticNet'.")
         self.bundle = bundle
         self.price_model = bundle["price_model"]
         self.trend_model = bundle.get("trend_model")
-        self.single_model = self.trend_model is None
+        self.single_model = self.trend_model is None and not self.dual_model
+        if not self.dual_model:
+            self.forecast_model = self.price_model if self.single_model else None
         self.selected_model = bundle.get("model_name", bundle.get("selected_model", "ElasticNet"))
         self.model_df = model_df
         self.annual_market = annual_market
@@ -784,6 +850,44 @@ class PrognosisModel:
 
     def forecast(self, apartment: dict, n_years: int) -> dict:
         years = list(range(self.base_year, self.base_year + int(n_years) + 1))
+        if self.dual_model:
+            base_row = self._apartment_row(apartment, self.base_year)
+            base_price = float(self.base_price_model.predict(base_row)[0])
+            elastic_prices = np.asarray([
+                float(self.forecast_model.predict(self._apartment_row(apartment, year))[0])
+                for year in years
+            ], dtype=float)
+            if (not np.isfinite(elastic_prices).all() or (elastic_prices <= 0).any()
+                    or not np.isfinite(base_price) or base_price <= 0):
+                raise ValueError("CatBoost или ElasticNet вернула некорректную стоимость.")
+
+            # CatBoost задаёт базовую стоимость, а ElasticNet — форму её изменения.
+            prices = elastic_prices * (base_price / elastic_prices[0])
+            prices[0] = base_price
+            annual_inflation = self._inflation_rates_for_years(years)
+            forecast_df = pd.DataFrame({
+                "Год": years,
+                "Прогноз цены, млн руб.": [round(price / 1_000_000, 2) for price in prices],
+                "Инфляция, %": [round(value, 1) for value in annual_inflation],
+            })
+            return {
+                "forecast": forecast_df,
+                "forecast_exact": [
+                    {"year": year, "price_mln": price / 1_000_000,
+                     "inflation_pct": inflation}
+                    for year, price, inflation in zip(years, prices, annual_inflation)
+                ],
+                "base_price": base_price,
+                "coef_region": float(self.region_price_coef.get(
+                    normalize_text(apartment["region"]), 1.0
+                )),
+                "growth_source": "ElasticNet",
+                "base_year": self.base_year,
+                "avg_inflation_level": self.avg_inflation_level,
+                "infl_first": annual_inflation[1] if len(annual_inflation) > 1 else None,
+                "infl_last": annual_inflation[-1] if annual_inflation else None,
+            }
+
         if self.single_model:
             prices = [
                 float(self.price_model.predict(self._apartment_row(apartment, year))[0])
