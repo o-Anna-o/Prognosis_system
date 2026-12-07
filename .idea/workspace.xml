@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="d7aa23c7-028b-43be-85a6-7b341e2b57f4" name="Changes" comment="исправлен расчет инфляции: модель уже учитывает инфляцию (на основе обучения), а расчет инфляции и ее демонстрация - сделана только для наглядности" />
+    <list default="true" id="d7aa23c7-028b-43be-85a6-7b341e2b57f4" name="Changes" comment="исправлен расчет модели" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -20,23 +20,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0120068373695248" />
-      <entry key="MS500" value="1.421399485423762" />
-      <entry key="S2" value="2.4494907677030096" />
-      <entry key="S5" value="4.684837303640729" />
-      <entry key="S10" value="8.92902426065527" />
-      <entry key="S30" value="21.325428676703154" />
-      <entry key="S60" value="29.207358076245818" />
-      <entry key="M2" value="35.01061027800846" />
-      <entry key="M5" value="43.52213547225936" />
-      <entry key="M10" value="58.55578161347501" />
-      <entry key="M15" value="71.1413361502813" />
-      <entry key="M30" value="93.18351975301366" />
-      <entry key="H1" value="110.10720403427764" />
-      <entry key="H2" value="120.68189658727582" />
-      <entry key="H4" value="126.60491442951013" />
-      <entry key="D1" value="131.89970510706135" />
-      <entry key="W1" value="132.84194877835847" />
+      <entry key="MS100" value="1.0083153920504169" />
+      <entry key="MS500" value="1.383778474575552" />
+      <entry key="S2" value="2.095140291789421" />
+      <entry key="S5" value="3.96012443381626" />
+      <entry key="S10" value="5.962098080409999" />
+      <entry key="S30" value="8.343220843618141" />
+      <entry key="S60" value="9.897645881698319" />
+      <entry key="M2" value="15.591108739629119" />
+      <entry key="M5" value="35.791102123351024" />
+      <entry key="M10" value="60.723812811305415" />
+      <entry key="M15" value="78.83380357563827" />
+      <entry key="M30" value="110.46242047665893" />
+      <entry key="H1" value="135.5761837040141" />
+      <entry key="H2" value="151.72814264661992" />
+      <entry key="H4" value="160.93352576097553" />
+      <entry key="D1" value="169.25864832095252" />
+      <entry key="W1" value="170.74962544306192" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -58,23 +58,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9841726756874446" />
-      <entry key="MS500" value="1.41238328710367" />
-      <entry key="S2" value="2.445292275678722" />
-      <entry key="S5" value="4.681655346466476" />
-      <entry key="S10" value="8.926073076183549" />
-      <entry key="S30" value="21.32311084042288" />
-      <entry key="S60" value="29.20576742521221" />
-      <entry key="M2" value="35.00965204931416" />
-      <entry key="M5" value="43.52163451556242" />
-      <entry key="M10" value="58.555409339150955" />
-      <entry key="M15" value="71.14101758609492" />
-      <entry key="M30" value="93.1832979199062" />
-      <entry key="H1" value="110.10706889202615" />
-      <entry key="H2" value="120.68182141727355" />
-      <entry key="H4" value="126.60487471236821" />
-      <entry key="D1" value="131.89969816951384" />
-      <entry key="W1" value="132.84194777919063" />
+      <entry key="MS100" value="0.9739684681955961" />
+      <entry key="MS500" value="1.3742201244444343" />
+      <entry key="S2" value="2.0915718248472737" />
+      <entry key="S5" value="3.9574720673448454" />
+      <entry key="S10" value="5.960095001908757" />
+      <entry key="S30" value="8.342278281935602" />
+      <entry key="S60" value="9.897043967351328" />
+      <entry key="M2" value="15.590530774002483" />
+      <entry key="M5" value="35.79052449929858" />
+      <entry key="M10" value="60.72332348338842" />
+      <entry key="M15" value="78.83337955633681" />
+      <entry key="M30" value="110.46212171935564" />
+      <entry key="H1" value="135.575999435046" />
+      <entry key="H2" value="151.72803921646053" />
+      <entry key="H4" value="160.9334708162721" />
+      <entry key="D1" value="169.2586386757117" />
+      <entry key="W1" value="170.749624052677" />
     </decayedShown>
   </component>
   <component name="PropertiesComponent"><![CDATA[{
@@ -108,12 +108,29 @@
       <option name="project" value="LOCAL" />
       <updated>1796654422786</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="исправлен расчет инфляции: модель уже учитывает инфляцию (на основе обучения), а расчет инфляции и ее демонстрация - сделана только для наглядности">
+      <option name="closed" value="true" />
+      <created>1796654435001</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1796654435001</updated>
+    </task>
+    <task id="LOCAL-00005" summary="исправлен расчет модели">
+      <option name="closed" value="true" />
+      <created>1796654799246</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1796654799246</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="исправлен расчет инфляции" />
     <MESSAGE value="исправлен расчет инфляции: модель уже учитывает инфляцию (на основе обучения), а расчет инфляции и ее демонстрация - сделана только для наглядности" />
-    <option name="LAST_COMMIT_MESSAGE" value="исправлен расчет инфляции: модель уже учитывает инфляцию (на основе обучения), а расчет инфляции и ее демонстрация - сделана только для наглядности" />
+    <MESSAGE value="исправлен расчет модели" />
+    <option name="LAST_COMMIT_MESSAGE" value="исправлен расчет модели" />
   </component>
 </project>
