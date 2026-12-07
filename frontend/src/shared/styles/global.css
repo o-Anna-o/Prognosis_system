@@ -509,16 +509,6 @@ body {
     font-size: 15px;
 }
 
-.site-footer {
-    margin-top: auto;
-    background: var(--blue-900);
-    color: var(--blue-100);
-    padding: 16px 0;
-    font-size: 13px;
-    text-align: center;
-}
-
-
 /* ИИ-агент */
 
 .assistant-card {

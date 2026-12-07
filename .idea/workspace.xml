@@ -4,24 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="d7aa23c7-028b-43be-85a6-7b341e2b57f4" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/@tanstack_react-query.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/@tanstack_react-query.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/@tanstack_react-query.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/@tanstack_react-query.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/_metadata.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/_metadata.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/chunk-2GKFLWRW.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/chunk-2GKFLWRW.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/chunk-JOMREUD5.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/chunk-JOMREUD5.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/chunk-OANQZ2SU.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/chunk-OANQZ2SU.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react-dom.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react-dom.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react-dom_client.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react-dom_client.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react-dom_client.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react-dom_client.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react_jsx-dev-runtime.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react_jsx-dev-runtime.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react_jsx-dev-runtime.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react_jsx-dev-runtime.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react_jsx-runtime.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/react_jsx-runtime.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/browserUi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/browserUi.ts" afterDir="false" />
+    <list default="true" id="d7aa23c7-028b-43be-85a6-7b341e2b57f4" name="Changes" comment="исправлен расчет инфляции">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/App.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/features/apartments/ApartmentWorkspace.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/features/apartments/ApartmentWorkspace.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/shared/styles/global.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/shared/styles/global.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/web_app/model.py" beforeDir="false" afterPath="$PROJECT_DIR$/web_app/model.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -39,23 +26,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0199909224657153" />
-      <entry key="MS500" value="1.6893253411641789" />
-      <entry key="S2" value="3.634054423895933" />
-      <entry key="S5" value="6.038607325788104" />
-      <entry key="S10" value="9.018327637067255" />
-      <entry key="S30" value="16.37742759399625" />
-      <entry key="S60" value="21.993241392755333" />
-      <entry key="M2" value="27.746764911997026" />
-      <entry key="M5" value="40.345319780172574" />
-      <entry key="M10" value="53.810892090524355" />
-      <entry key="M15" value="61.10487969081878" />
-      <entry key="M30" value="70.5946868055535" />
-      <entry key="H1" value="76.3793650843768" />
-      <entry key="H2" value="79.57762069580663" />
-      <entry key="H4" value="81.25978816256176" />
-      <entry key="D1" value="82.70584539687653" />
-      <entry key="W1" value="82.95787585917779" />
+      <entry key="MS100" value="1.0000053575320271" />
+      <entry key="MS500" value="1.0882773023358496" />
+      <entry key="S2" value="1.7088945224905623" />
+      <entry key="S5" value="3.1536957390191427" />
+      <entry key="S10" value="4.733291053416773" />
+      <entry key="S30" value="6.6338714278135305" />
+      <entry key="S60" value="7.357727201243724" />
+      <entry key="M2" value="9.335180402161319" />
+      <entry key="M5" value="21.080107119337264" />
+      <entry key="M10" value="38.74069908590195" />
+      <entry key="M15" value="50.08862729265716" />
+      <entry key="M30" value="66.59903287973343" />
+      <entry key="H1" value="77.59053825499035" />
+      <entry key="H2" value="83.95937239581839" />
+      <entry key="H4" value="87.39107533247586" />
+      <entry key="D1" value="90.38579007854095" />
+      <entry key="W1" value="90.91193858375948" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -77,23 +64,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9851105838301611" />
-      <entry key="MS500" value="1.6764035194157483" />
-      <entry key="S2" value="3.626383652697215" />
-      <entry key="S5" value="6.033268001673786" />
-      <entry key="S10" value="9.01419011155113" />
-      <entry key="S30" value="16.374834502218825" />
-      <entry key="S60" value="21.991493586325312" />
-      <entry key="M2" value="27.745658119725082" />
-      <entry key="M5" value="40.34465759489965" />
-      <entry key="M10" value="53.8104405784809" />
-      <entry key="M15" value="61.1045350160867" />
-      <entry key="M30" value="70.5944860278506" />
-      <entry key="H1" value="76.37925602257957" />
-      <entry key="H2" value="79.57756376691835" />
-      <entry key="H4" value="81.25975906744857" />
-      <entry key="D1" value="82.70584045733003" />
-      <entry key="W1" value="82.95787515127844" />
+      <entry key="MS100" value="0.8585705757259955" />
+      <entry key="MS500" value="1.0575080184049106" />
+      <entry key="S2" value="1.699917509520332" />
+      <entry key="S5" value="3.149135436527828" />
+      <entry key="S10" value="4.730490032815153" />
+      <entry key="S30" value="6.632728428857268" />
+      <entry key="S60" value="7.357113731278806" />
+      <entry key="M2" value="9.334799088957695" />
+      <entry key="M5" value="21.079762231948806" />
+      <entry key="M10" value="38.74037623599545" />
+      <entry key="M15" value="50.088346653665695" />
+      <entry key="M30" value="66.59884462846706" />
+      <entry key="H1" value="77.59042809813268" />
+      <entry key="H2" value="83.95931266259976" />
+      <entry key="H4" value="87.3910442104733" />
+      <entry key="D1" value="90.38578470883606" />
+      <entry key="W1" value="90.9119378120716" />
     </decayedShown>
   </component>
   <component name="PropertiesComponent"><![CDATA[{
@@ -103,6 +90,27 @@
   }
 }]]></component>
   <component name="TaskManager">
+    <task id="LOCAL-00001" summary="исправлен расчет инфляции">
+      <option name="closed" value="true" />
+      <created>1796653709358</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1796653709358</updated>
+    </task>
+    <task id="LOCAL-00002" summary="исправлен расчет инфляции">
+      <option name="closed" value="true" />
+      <created>1796653723789</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1796653723789</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="исправлен расчет инфляции" />
+    <option name="LAST_COMMIT_MESSAGE" value="исправлен расчет инфляции" />
   </component>
 </project>

@@ -154,11 +154,6 @@ export function App() {
         </div>
       </main>
 
-      <footer className="site-footer">
-        <div className="container">
-          <p>подготовила Агапова Анна, 2026 г</p>
-        </div>
-      </footer>
     </>
   );
 }

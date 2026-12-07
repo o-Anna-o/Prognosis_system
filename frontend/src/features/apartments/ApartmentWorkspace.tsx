@@ -57,14 +57,18 @@ function parameterSignature(apartments: { id: string; parameters: object }[]) {
   return JSON.stringify(apartments.map(({ id, parameters }) => [id, parameters]));
 }
 
-const chartOptions = (label: string, years: number[], showDataLabels = true): ChartConfig["options"] => ({
+const chartOptions = (label: string, years: number[], showDataLabels = true, inflationPct?: (number | undefined)[]): ChartConfig["options"] => ({
   responsive: true,
   maintainAspectRatio: false,
   layout: { padding: { top: 30 } },
   interaction: { mode: "nearest", intersect: false },
   plugins: {
     legend: { position: "bottom", labels: { color: "#0f172a", usePointStyle: true, font: { size: 13 } } },
-    tooltip: { callbacks: { label: (item) => ` ${item.dataset.label}: ${item.parsed.y.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} млн руб. (${years[item.dataIndex]} г.)` } },
+    tooltip: { callbacks: { label: (item) => {
+      const inflation = inflationPct?.[item.dataIndex];
+      const inflationLabel = inflation === undefined ? "" : ` · инфляция ${inflation.toLocaleString("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+      return ` ${item.dataset.label}: ${item.parsed.y.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} млн руб. (${years[item.dataIndex]} г.)${inflationLabel}`;
+    } } },
     datalabels: showDataLabels
       ? { color: label, anchor: "end", align: "top", offset: 6, font: { size: 12, weight: "bold" }, formatter: (value) => value.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), hover: { color: "#0f172a", font: { size: 18, weight: "bold" } } }
       : { display: false },
@@ -87,6 +91,9 @@ function ApartmentComparison({ results }: { results: { id: string; order: number
       const canvas = canvasRef.current;
       if (!Chart || !canvas) return;
       window.clearInterval(timer);
+      const inflationPct = comparison.years.map((year) => (
+        results[0]?.result.forecast.find((point) => point.Год === year)?.["Инфляция, %"]
+      ));
       chart = new Chart(canvas.getContext("2d")!, {
         type: "line",
         data: {
@@ -99,7 +106,7 @@ function ApartmentComparison({ results }: { results: { id: string; order: number
             return { label: item.title, data: comparison.years.map((year) => points.get(year) ?? null), borderColor: visual.color, backgroundColor: visual.color, pointBackgroundColor: visual.color, pointStyle: visual.marker, borderDash: visual.lineDash, tension: 0.25, pointRadius: 5, pointHoverRadius: 7, borderWidth: 2.5, fill: false };
           }),
         },
-        options: chartOptions("#1a4fa0", comparison.years, false),
+        options: chartOptions("#1a4fa0", comparison.years, false, inflationPct),
       });
     }, 100);
     return () => { window.clearInterval(timer); chart?.destroy(); };
@@ -145,7 +152,12 @@ function IndividualChart({ result, title, order }: { result: PredictionResult; t
       chart = new Chart(canvas.getContext("2d")!, {
         type: "line",
         data: { labels: result.forecast.map((point) => point.Год), datasets: [{ label: title, data: result.forecast.map((point) => point["Прогноз цены, млн руб."]), borderColor: visual.color, backgroundColor: "rgba(37, 99, 235, 0.12)", pointBackgroundColor: visual.color, pointStyle: visual.marker, borderDash: visual.lineDash, tension: 0.25, pointRadius: 5, pointHoverRadius: 7, borderWidth: 2.5, fill: true }] },
-        options: chartOptions(visual.color, result.forecast.map((point) => point.Год)),
+        options: chartOptions(
+          visual.color,
+          result.forecast.map((point) => point.Год),
+          true,
+          result.forecast.map((point) => point["Инфляция, %"]),
+        ),
       });
     }, 100);
     return () => { window.clearInterval(timer); chart?.destroy(); };
