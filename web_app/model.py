@@ -676,10 +676,39 @@ class PrognosisModel:
         if not np.isfinite(model_prices).all() or any(price <= 0 for price in model_prices):
             raise ValueError("Модель вернула некорректную последовательность цен.")
 
-        # Price forecasts come directly from the apartment-specific Ridge path.
-        # Inflation is calculated in parallel for display and does not change prices.
-        prices = model_prices
-        annual_growth = [0.0, *future_inflation]
+        # Replace the latest market inflation embedded in Ridge growth with the
+        # forecast rate, preserving the apartment-specific real growth component.
+        market_history = self.annual_market.dropna(
+            subset=["period_year", "inflation_pct"]
+        ).sort_values("period_year")
+        if "deals" in market_history.columns:
+            reliable_mask = market_history["deals"].ge(MIN_DEALS_FOR_INFLATION)
+            reliable_mask &= market_history["deals"].shift(1).ge(MIN_DEALS_FOR_INFLATION)
+            reliable_market_history = market_history.loc[reliable_mask]
+            if not reliable_market_history.empty:
+                market_history = reliable_market_history
+        historical_inflation = (
+            float(market_history["inflation_pct"].iloc[-1])
+            if not market_history.empty
+            else 0.0
+        )
+        historical_inflation_factor = 1 + historical_inflation / 100.0
+
+        prices = [model_prices[0]]
+        annual_growth = [0.0]
+        for previous_model_price, next_model_price, inflation_pct in zip(
+            model_prices,
+            model_prices[1:],
+            future_inflation,
+        ):
+            apartment_growth_factor = next_model_price / previous_model_price
+            real_growth_factor = apartment_growth_factor / historical_inflation_factor
+            forecast_growth_factor = real_growth_factor * (1 + inflation_pct / 100.0)
+            prices.append(prices[-1] * forecast_growth_factor)
+            annual_growth.append(float(inflation_pct))
+
+        if len(prices) != len(years):
+            raise ValueError("Прогноз инфляции не совпадает с горизонтом прогноза цены.")
         avg_inflation_level = (
             float(np.mean(future_inflation)) if future_inflation else 0.0
         )
