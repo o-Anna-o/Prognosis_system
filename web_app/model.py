@@ -273,8 +273,45 @@ FEATURE_COLS = CATEGORICAL_COLS + NUMERIC_COLS + ["period_year"]
 MIN_DEALS_FOR_INFLATION = 30
 MIN_INFLATION_PCT = 7.0
 MAX_INFLATION_PCT = 15.0
+INFLATION_FORECAST_FLOOR_PCT = 3.0
 INFLATION_CONVERGENCE = 0.15
 MIN_INFLATION_STEP_PP = 0.2
+
+# Official annual inflation rates (percent); recent years carry more weight.
+OFFICIAL_INFLATION_RATES = {
+    2015: 12.91,
+    2016: 5.38,
+    2017: 2.52,
+    2018: 4.27,
+    2019: 3.05,
+    2020: 4.91,
+    2021: 8.39,
+    2022: 11.94,
+    2023: 7.42,
+    2024: 9.52,
+    2025: 5.59,
+}
+OFFICIAL_INFLATION_WEIGHTS = {
+    year: float(weight)
+    for weight, year in enumerate(OFFICIAL_INFLATION_RATES, start=1)
+}
+
+_inflation_years = np.asarray(list(OFFICIAL_INFLATION_RATES), dtype=float)
+_inflation_values = np.asarray(list(OFFICIAL_INFLATION_RATES.values()), dtype=float)
+_inflation_weights = np.asarray(
+    [OFFICIAL_INFLATION_WEIGHTS[year] for year in OFFICIAL_INFLATION_RATES],
+    dtype=float,
+)
+_inflation_year_center = float(np.average(_inflation_years, weights=_inflation_weights))
+_inflation_rate_center = float(np.average(_inflation_values, weights=_inflation_weights))
+INFLATION_TREND_PCT_PER_YEAR = float(
+    np.average(
+        (_inflation_years - _inflation_year_center)
+        * (_inflation_values - _inflation_rate_center),
+        weights=_inflation_weights,
+    )
+    / np.average((_inflation_years - _inflation_year_center) ** 2, weights=_inflation_weights)
+)
 
 
 
@@ -411,16 +448,55 @@ def compute_annual_market(infl_raw: pd.DataFrame) -> pd.DataFrame:
     average_inflation = float(reliable.median()) if not reliable.empty else MIN_INFLATION_PCT
 
     annual_market.loc[unreliable, "inflation_pct"] = average_inflation
-    # The first year has no preceding comparison year, so keep it at zero after clipping.
+    # Keep historical market inflation above its established minimum before
+    # the forecast converges toward its separate 3% floor.
     annual_market["inflation_pct"] = annual_market["inflation_pct"].clip(
         lower=MIN_INFLATION_PCT
     )
     annual_market.loc[annual_market.index[0], "inflation_pct"] = 0.0
     annual_market["inflation_pct"] = annual_market["inflation_pct"].round(1)
-    annual_market.attrs["avg_inflation_level"] = max(
-        MIN_INFLATION_PCT, average_inflation
-    )
     return annual_market
+
+
+def forecast_inflation_pct(
+    annual_market: pd.DataFrame,
+    n_years: int,
+    floor_pct: float = INFLATION_FORECAST_FLOOR_PCT,
+    cap_pct: float = MAX_INFLATION_PCT,
+    convergence: float = INFLATION_CONVERGENCE,
+    min_step_pp: float = MIN_INFLATION_STEP_PP,
+) -> tuple[list[int], list[float]]:
+    """Плавно снижает прогноз к целевому уровню с учётом тренда официальных ставок."""
+    if n_years <= 0 or annual_market.empty:
+        return [], []
+
+    hist = annual_market.dropna(subset=["period_year", "inflation_pct"]).copy()
+    hist = hist.sort_values("period_year")
+    if "deals" in hist.columns:
+        reliable_mask = hist["deals"].ge(MIN_DEALS_FOR_INFLATION)
+        reliable_mask &= hist["deals"].shift(1).ge(MIN_DEALS_FOR_INFLATION)
+        reliable_hist = hist.loc[reliable_mask]
+        if not reliable_hist.empty:
+            hist = reliable_hist
+    if hist.empty:
+        return [], []
+
+    last_year = int(hist["period_year"].iloc[-1])
+    current = float(hist["inflation_pct"].iloc[-1])
+    target_base = float(hist["inflation_pct"].tail(3).median())
+    years = list(range(last_year + 1, last_year + int(n_years) + 1))
+    inflations: list[float] = []
+    for year in years:
+        target = float(np.clip(
+            target_base + INFLATION_TREND_PCT_PER_YEAR * (year - last_year),
+            floor_pct,
+            cap_pct,
+        ))
+        difference = current - target
+        step = min(max(abs(difference) * convergence, min_step_pp), abs(difference))
+        current = float(np.clip(current - np.copysign(step, difference), floor_pct, cap_pct))
+        inflations.append(current)
+    return years, inflations
 
 
 TIME_CENTER = 2024.5
@@ -577,9 +653,6 @@ class PrognosisModel:
         self.annual_market = annual_market
         self.base_year = int(bundle["base_year"])
         self.region_price_coef = region_price_coef_from(model_df)
-        self.avg_inflation_level = float(
-            annual_market.attrs.get("avg_inflation_level", MIN_INFLATION_PCT)
-        )
 
     def _apartment_row(self, apartment: dict, year: int) -> pd.DataFrame:
         row = {col: normalize_text(apartment[col]) for col in CATEGORICAL_COLS}
@@ -592,35 +665,52 @@ class PrognosisModel:
         return pd.DataFrame([row])[FEATURE_COLS]
 
     def forecast(self, apartment: dict, n_years: int) -> dict:
-        years = list(range(self.base_year, self.base_year + int(n_years) + 1))
+        inflation_years, future_inflation = forecast_inflation_pct(
+            self.annual_market, int(n_years)
+        )
+        years = [self.base_year, *inflation_years]
         model_prices = [
             float(self.trend_model.predict(self._apartment_row(apartment, year))[0])
-            for year in years[:2]
+            for year in years
         ]
         if not np.isfinite(model_prices).all() or any(price <= 0 for price in model_prices):
             raise ValueError("Модель вернула некорректную последовательность цен.")
-        prices = [model_prices[0], model_prices[1]]
-        first_growth = (model_prices[1] / model_prices[0] - 1) * 100
-        annual_growth = [0.0, first_growth]
 
-        # Preserve the apartment-specific first-year growth, then converge future
-        # yearly rates toward the observed market inflation level.
-        target_growth = float(
-            np.clip(self.avg_inflation_level, MIN_INFLATION_PCT, MAX_INFLATION_PCT)
+        # Remove the latest observed market inflation from each apartment-specific
+        # Ridge growth, then apply the new market inflation forecast. This keeps
+        # the apartment trend distinct while avoiding counting inflation twice.
+        market_history = self.annual_market.dropna(
+            subset=["period_year", "inflation_pct"]
+        ).sort_values("period_year")
+        if "deals" in market_history.columns:
+            reliable_mask = market_history["deals"].ge(MIN_DEALS_FOR_INFLATION)
+            reliable_mask &= market_history["deals"].shift(1).ge(MIN_DEALS_FOR_INFLATION)
+            reliable_market_history = market_history.loc[reliable_mask]
+            if not reliable_market_history.empty:
+                market_history = reliable_market_history
+        historical_inflation = (
+            float(market_history["inflation_pct"].iloc[-1]) if not market_history.empty else 0.0
         )
-        current_growth = first_growth
-        for _year in years[2:]:
-            difference = current_growth - target_growth
-            if abs(difference) <= 1e-12:
-                current_growth = target_growth
-            else:
-                step = min(
-                    max(abs(difference) * INFLATION_CONVERGENCE, MIN_INFLATION_STEP_PP),
-                    abs(difference),
-                )
-                current_growth -= np.copysign(step, difference)
-            annual_growth.append(float(current_growth))
-            prices.append(prices[-1] * (1 + current_growth / 100.0))
+        historical_inflation_factor = 1 + historical_inflation / 100.0
+
+        prices = [model_prices[0]]
+        annual_growth = [0.0]
+        for previous_model_price, next_model_price, inflation_pct in zip(
+            model_prices,
+            model_prices[1:],
+            future_inflation,
+        ):
+            apartment_growth_factor = next_model_price / previous_model_price
+            real_growth_factor = apartment_growth_factor / historical_inflation_factor
+            forecast_growth_factor = real_growth_factor * (1 + inflation_pct / 100.0)
+            prices.append(prices[-1] * forecast_growth_factor)
+            annual_growth.append(float(inflation_pct))
+
+        if len(prices) != len(years):
+            raise ValueError("Прогноз инфляции не совпадает с горизонтом прогноза цены.")
+        avg_inflation_level = (
+            float(np.mean(future_inflation)) if future_inflation else 0.0
+        )
         forecast_df = pd.DataFrame({
             "Год": years,
             "Прогноз цены, млн руб.": [round(price / 1_000_000, 2) for price in prices],
@@ -636,7 +726,7 @@ class PrognosisModel:
             "coef_region": float(self.region_price_coef.get(normalize_text(apartment["region"]), 1.0)),
             "growth_source": "динамическая Ridge-модель",
             "base_year": self.base_year,
-            "avg_inflation_level": self.avg_inflation_level,
+            "avg_inflation_level": avg_inflation_level,
             "infl_first": annual_growth[1] if len(annual_growth) > 1 else None,
             "infl_last": annual_growth[-1] if len(annual_growth) > 1 else None,
         }
